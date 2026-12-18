@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Monitoring Pembinaan BK</title>
+<meta name="description" content="Monitoring pembinaan harian siswa selama liburan, diisi siswa, diparaf orang tua, dipantau guru BK.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f7efe2;
+    --surface: #fffdf8;
+    --surface-soft: #fbf3e4;
+    --ink: #2f2a22;
+    --muted: #655741;
+    --line: #e3d3b8;
+    --mustard: #96690a;
+    --mustard-dark: #7a5406;
+    --mustard-soft: #f3dfae;
+    --sage: #dce8d8;
+    --peach: #f6ddc8;
+    --sky: #d9e6ef;
+    --danger: #a33b2e;
+    --danger-soft: #f7ddd6;
+    --ok-soft: #dce8d8;
+    --radius: 16px;
+    --shadow: 0 10px 28px rgba(92, 66, 20, 0.10);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 16px; line-height: 1.55;
+  }
+  button, input, textarea, select { font: inherit; }
+  button, label.habit, .date-chip, .task-check { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: 0.62; }
+  :focus-visible { outline: 3px solid var(--mustard-dark); outline-offset: 2px; }
+  .skip-link {
+    position: absolute; left: 16px; top: -60px; z-index: 50;
+    background: var(--ink); color: #fff; padding: 10px 14px; border-radius: 10px;
+  }
+  .skip-link:focus { top: 12px; }
+  header.top { background: var(--surface); border-bottom: 1px solid var(--line); }
+  .wrap { width: min(980px, 100% - 32px); margin: 0 auto; }
+  .top-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0; }
+  .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .brand-mark {
+    flex: 0 0 auto; width: 48px; height: 48px; border-radius: 14px;
+    background: var(--mustard-soft); color: var(--mustard-dark);
+    display: grid; place-items: center; font-weight: 800; font-size: 20px;
+    border: 1px solid var(--line);
+  }
+  h1 { font-size: clamp(22px, 4vw, 30px); line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
+  .period { color: var(--muted); margin: 2px 0 0; font-size: 14px; }
+  main { padding: 26px 0 56px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px;
+  }
+  .card + .card { margin-top: 18px; }
+  h2 { font-size: 20px; margin: 0 0 8px; line-height: 1.3; }
+  h3 { font-size: 17px; margin: 0 0 6px; line-height: 1.35; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 14px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 46px; padding: 10px 18px; border-radius: 12px;
+    border: 1px solid var(--mustard); background: var(--mustard); color: #fff;
+    font-weight: 700; text-decoration: none;
+  }
+  .btn:hover { background: var(--mustard-dark); }
+  .btn.secondary { background: var(--surface); color: var(--mustard-dark); }
+  .btn.secondary:hover { background: var(--surface-soft); }
+  .btn.danger { background: var(--danger); border-color: var(--danger); }
+  .btn.danger:hover { background: #873025; }
+  .btn.small-btn { min-height: 44px; padding: 8px 14px; font-size: 14px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .field { margin-bottom: 16px; }
+  label.field-label { display: block; font-weight: 700; margin-bottom: 6px; }
+  input[type="text"], input[type="password"], input[type="url"], textarea, select {
+    width: 100%; min-height: 48px; padding: 11px 13px;
+    border: 1px solid #c9b48c; border-radius: 12px; background: #fff; color: var(--ink);
+  }
+  textarea { min-height: 96px; resize: vertical; }
+  .hint { color: var(--muted); font-size: 14px; margin-top: 6px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+  .tab-btn {
+    min-height: 46px; padding: 9px 16px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surface-soft);
+    color: var(--ink); font-weight: 700;
+  }
+  .tab-btn[aria-selected="true"] { background: var(--mustard); border-color: var(--mustard); color: #fff; }
+  .notice { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: var(--surface-soft); margin-bottom: 16px; }
+  .notice.error { background: var(--danger-soft); border-color: #dfa99c; color: #6e241a; }
+  .notice.ok { background: var(--ok-soft); border-color: #aec7ad; color: #24452a; }
+  .hidden { display: none !important; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .progress-track { height: 14px; border-radius: 999px; background: #eadfc8; overflow: hidden; border: 1px solid var(--line); }
+  .progress-fill { height: 100%; background: var(--mustard); width: 0; transition: width 240ms ease; }
+  .summary-row { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 12px; color: var(--muted); }
+  .summary-row strong { color: var(--ink); }
+  .date-strip { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 12px; scrollbar-width: thin; }
+  .date-chip {
+    flex: 0 0 auto; min-height: 64px; min-width: 74px; padding: 7px 10px;
+    border-radius: 12px; border: 1px solid var(--line);
+    background: var(--surface); color: var(--ink); text-align: center;
+  }
+  .date-chip .dow { display: block; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .date-chip .dnum { display: block; font-weight: 800; }
+  .date-chip .filled { display: block; font-size: 11px; font-weight: 700; color: var(--mustard-dark); }
+  .date-chip[aria-pressed="true"] { background: var(--mustard); border-color: var(--mustard); color: #fff; }
+  .date-chip[aria-pressed="true"] .dow, .date-chip[aria-pressed="true"] .filled { color: #fff3d6; }
+  .habit-list { display: grid; gap: 10px; margin: 14px 0 18px; }
+  label.habit {
+    display: flex; gap: 14px; align-items: flex-start;
+    border: 1px solid var(--line); border-radius: 14px; padding: 15px 16px;
+    background: #fff; min-height: 56px;
+  }
+  label.habit:hover { background: var(--surface-soft); }
+  label.habit input[type="checkbox"] { width: 26px; height: 26px; flex: 0 0 auto; margin: 2px 0 0; accent-color: var(--mustard); }
+  .habit-title { font-weight: 700; display: block; }
+  .habit-desc { color: var(--muted); font-size: 14px; display: block; margin-top: 2px; }
+  .task-card, .student-card { border: 1px solid var(--line); border-radius: 14px; padding: 18px; background: #fff; }
+  .task-card + .task-card, .student-card + .student-card { margin-top: 12px; }
+  .task-date { color: var(--mustard-dark); font-weight: 800; font-size: 14px; margin-bottom: 4px; }
+  .task-check { display: flex; gap: 12px; align-items: center; font-weight: 700; min-height: 44px; }
+  .task-check input { width: 24px; height: 24px; accent-color: var(--mustard); }
+  .student-head { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; align-items: flex-start; }
+  .percent { font-size: 26px; font-weight: 800; color: var(--mustard-dark); line-height: 1; }
+  .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--sage); color: #2c4a30; font-size: 13px; font-weight: 700; }
+  .pill.peach { background: var(--peach); color: #6d3f1c; }
+  .pill.sky { background: var(--sky); color: #2c4a63; }
+  dialog {
+    border: 1px solid var(--line); border-radius: 18px; padding: 0;
+    width: min(560px, calc(100% - 32px)); background: var(--surface); color: var(--ink);
+    box-shadow: var(--shadow);
+  }
+  dialog::backdrop { background: rgba(47, 42, 34, 0.45); }
+  .dialog-body { padding: 24px; }
+  .code-box {
+    font-size: 30px; font-weight: 800; letter-spacing: 0.08em; text-align: center;
+    background: var(--surface-soft); border: 1px dashed #c9b48c; border-radius: 14px;
+    padding: 18px 10px; margin: 14px 0; word-break: break-all;
+  }
+  .toast {
+    position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
+    background: var(--ink); color: #fff; padding: 13px 18px; border-radius: 12px;
+    max-width: calc(100% - 32px); z-index: 60; box-shadow: var(--shadow); text-align: center;
+  }
+  .loading { display: flex; gap: 12px; align-items: center; color: var(--muted); padding: 18px 0; }
+  .spinner {
+    width: 22px; height: 22px; border-radius: 50%; flex: 0 0 auto;
+    border: 3px solid var(--mustard-soft); border-top-color: var(--mustard);
+    animation: spin 800ms linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  ol.reflection { padding-left: 22px; margin: 10px 0; }
+  ol.reflection li { margin-bottom: 10px; }
+  .detail-table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 620px; }
+  .detail-table th, .detail-table td { border-bottom: 1px solid var(--line); padding: 9px 8px; text-align: left; vertical-align: top; }
+  .table-scroll { overflow-x: auto; }
+  footer { color: var(--muted); font-size: 14px; padding: 0 0 36px; }
+  @media (max-width: 640px) {
+    .wrap { width: calc(100% - 24px); }
+    .card { padding: 18px 16px; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .top-inner { align-items: flex-start; }
+    .brand-mark { width: 42px; height: 42px; }
+    .actions .btn { flex: 1 1 auto; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .spinner { animation: none; }
+    .progress-fill { transition: none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Langsung ke isi</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">BK</div>
+      <div>
+        <h1>Monitoring Pembinaan BK</h1>
+        <p class="period">21 Desember 2026 sampai 10 Januari 2027</p>
+      </div>
+    </div>
+    <button type="button" class="btn secondary small-btn hidden" id="logoutBtn">Keluar</button>
+  </div>
+</header>
+<main id="main" class="wrap" tabindex="-1">
+  <div id="app"></div>
+</main>
+<footer class="wrap">
+  <p>Isian harian diisi siswa, paraf diberikan orang tua, dan guru BK memantau ketuntasannya.</p>
+</footer>
+<div id="toast" class="toast hidden" role="status"></div>
+<dialog id="modal" aria-labelledby="modalTitle">
+  <div class="dialog-body" id="modalBody"></div>
+</dialog>
+<script>
+"use strict";
+/* Isi URL Web App Apps Script yang berakhiran /exec sesudah backend di-deploy. */
+const API_URL = "https://script.google.com/macros/s/AKfycbyfnHBBOpgAK44xh1aUJxTQ1MKE4kydhXbpDiqIAygWjFBLgfdpifm_RGKN9bqkretp/exec";
+
+const PERIOD_START = "2026-12-21";
+const PERIOD_END = "2027-01-10";
+
+const HABITS = [
+  { key: "mqPagi", title: "Kajian MQ pagi", desc: "Menyimak dan meresume kajian MQ pagi." },
+  { key: "br3tRumah", title: "BR3T di rumah", desc: "Membersihkan kamar atau rumah sendiri dan membantu orang tua." },
+  { key: "olahraga", title: "Olahraga", desc: "Pilih salah satu: berenang, jogging, peregangan, berkuda, atau memanah." },
+  { key: "dietGula", title: "Membatasi asupan gula", desc: "Sesuai arahan pembinaan." },
+  { key: "dietDagingMerah", title: "Membatasi asupan daging merah", desc: "Sesuai arahan pembinaan." },
+  { key: "bondingOrangTua", title: "Bonding dengan orang tua", desc: "Percakapan berkualitas dengan orang tua." },
+  { key: "istigfar", title: "Istigfar 1.000 kali", desc: "Centang sesudah selesai dilakukan." },
+  { key: "batasiGadget", title: "Membatasi penggunaan gadget", desc: "Sesuai kesepakatan keluarga." }
+];
+
+const SPECIAL_TASKS = [
+  {
+    id: "tugas-01", date: "2026-12-21", title: "Refleksi diri",
+    desc: "Menuliskan perilaku yang perlu diperbaiki, kronologi kejadian, kesalahan, dan alasan melakukan pelanggaran.",
+    proof: "Lembar refleksi tulis tangan dan dokumentasi foto."
+  },
+  {
+    id: "tugas-02", date: "2026-12-22", title: "Memahami aturan",
+    desc: "Membaca tata tertib sekolah dan menuliskan aturan yang pernah dilanggar.",
+    proof: "Ringkasan aturan dan sanksi untuk pelanggaran berat."
+  },
+  {
+    id: "tugas-03", date: "2026-12-23", title: "Edukasi bahaya menonton video pornografi",
+    desc: "Membuat resume tentang pengertian pornografi, dampaknya bagi kesehatan, dampaknya terhadap kegiatan belajar dan prestasi, serta dampak pelanggaran ini terhadap diri sendiri, orang tua, dan guru.",
+    proof: "Resume tulis tangan minimal 1 halaman."
+  },
+  {
+    id: "tugas-04", date: "2026-12-24", title: "Edukasi bahaya bullying dan kajian hari Kamis",
+    desc: "Membuat resume bahaya bullying. Mengikuti kajian Al Hikam dan Ma'rifatullah serta shaum sunnah sesuai kemampuan dan ketentuan keluarga.",
+    proof: "Resume bullying minimal 1 halaman, resume kajian, dan dokumentasi atau laporan digital."
+  },
+  {
+    id: "tugas-05", date: "2026-12-25", title: "Edukasi adab kepada guru",
+    desc: "Membuat resume tentang pengertian adab kepada guru dan adab kepada guru yang seharusnya.",
+    proof: "Resume tulis tangan minimal 1 halaman."
+  },
+  {
+    id: "tugas-06", date: "2026-12-31", title: "Shaum sunnah dan kajian hari Kamis",
+    desc: "Shaum sunnah, menyimak dan meresume kajian Al Hikam dan Ma'rifatullah.",
+    proof: "Resume kajian dan dokumentasi atau laporan digital."
+  },
+  {
+    id: "tugas-07", date: "2027-01-07", title: "Shaum sunnah dan kajian hari Kamis",
+    desc: "Shaum sunnah, menyimak dan meresume kajian Al Hikam dan Ma'rifatullah.",
+    proof: "Resume kajian dan dokumentasi atau laporan digital."
+  },
+  {
+    id: "tugas-08", date: "2027-01-08", title: "Tanggung jawab",
+    desc: "Menuliskan dampak perbuatan bagi diri sendiri, orang tua, guru, dan sekolah.",
+    proof: "Lembar evaluasi diri."
+  },
+  {
+    id: "tugas-09", date: "2027-01-09", title: "Rencana perubahan",
+    desc: "Membuat komitmen memperbaiki perilaku setelah kembali ke sekolah.",
+    proof: "Surat komitmen tulis tangan."
+  },
+  {
+    id: "tugas-10", date: "2027-01-10", title: "Evaluasi bersama orang tua",
+    desc: "Evaluasi bersama orang tua mengenai pembelajaran dan perubahan selama pembinaan di rumah.",
+    proof: "Catatan evaluasi dan paraf orang tua."
+  }
+];
+
+const REFLECTION_QUESTIONS = [
+  "Apa yang terjadi sehingga saya mendapatkan sanksi?",
+  "Kesalahan apa yang saya lakukan?",
+  "Mengapa saya melakukan tindakan tersebut?",
+  "Apa akibat dari tindakan saya?",
+  "Siapa saja yang dirugikan oleh tindakan saya?",
+  "Apa yang saya rasakan setelah mendapatkan sanksi?",
+  "Apa yang seharusnya saya lakukan ketika menghadapi masalah di sekolah?",
+  "Apa yang akan saya lakukan agar kejadian tersebut tidak terulang?"
+];
+
+const app = document.getElementById("app");
+const logoutBtn = document.getElementById("logoutBtn");
+const modal = document.getElementById("modal");
+const modalBody = document.getElementById("modalBody");
+
+const state = {
+  token: sessionStorage.getItem("monitoringBkToken") || "",
+  role: sessionStorage.getItem("monitoringBkRole") || "",
+  student: null,
+  detail: null,
+  students: [],
+  selectedDate: defaultDate(),
+  studentTab: "harian",
+  adminDetailId: ""
+};
+
+function resolveApiUrl() {
+  const fromQuery = new URLSearchParams(location.search).get("api");
+  if (fromQuery) sessionStorage.setItem("monitoringBkApi", fromQuery.trim());
+  return (API_URL || sessionStorage.getItem("monitoringBkApi") || "").trim();
+}
+
+function defaultDate() {
+  const today = new Date();
+  const local = today.getFullYear() + "-" + pad(today.getMonth() + 1) + "-" + pad(today.getDate());
+  if (local < PERIOD_START) return PERIOD_START;
+  if (local > PERIOD_END) return PERIOD_END;
+  return local;
+}
+
+function pad(n) { return String(n).padStart(2, "0"); }
+
+function periodDates() {
+  const dates = [];
+  const cursor = new Date(PERIOD_START + "T00:00:00Z");
+  const end = new Date(PERIOD_END + "T00:00:00Z");
+  while (cursor <= end) {
+    dates.push(cursor.toISOString().slice(0, 10));
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+  }
+  return dates;
+}
+
+function formatDate(iso) {
+  return new Intl.DateTimeFormat("id-ID", {
+    weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC"
+  }).format(new Date(iso + "T00:00:00Z"));
+}
+
+function formatShortDate(iso) {
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "numeric", month: "short", timeZone: "UTC"
+  }).format(new Date(iso + "T00:00:00Z"));
+}
+
+function dayName(iso) {
+  return new Intl.DateTimeFormat("id-ID", { weekday: "short", timeZone: "UTC" })
+    .format(new Date(iso + "T00:00:00Z"));
+}
+
+function formatTimestamp(iso) {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit"
+  }).format(date);
+}
+
+function esc(value) {
+  return String(value == null ? "" : value)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+let toastTimer = null;
+function toast(message) {
+  const el = document.getElementById("toast");
+  el.textContent = message;
+  el.classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add("hidden"), 4200);
+}
+
+function loadingHtml(text) {
+  return '<div class="card"><div class="loading" role="status"><span class="spinner" aria-hidden="true"></span><span>' + esc(text) + "</span></div></div>";
+}
+
+function errorHtml(message) {
+  return '<div class="card"><div class="notice error" role="alert">' + esc(message) + '</div>' +
+    '<button type="button" class="btn secondary" data-action="reload">Coba lagi</button></div>';
+}
+
+async function api(action, payload) {
+  const url = resolveApiUrl();
+  if (!url) throw new Error("Backend belum disambungkan.");
+  let response;
+  try {
+    response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: action, token: state.token, payload: payload || {} })
+    });
+  } catch (err) {
+    throw new Error("Tidak bisa menghubungi server. Periksa koneksi internet, lalu coba lagi.");
+  }
+  let data;
+  try {
+    data = await response.json();
+  } catch (err) {
+    throw new Error("Jawaban server tidak terbaca. Pastikan URL Web App Apps Script sudah benar.");
+  }
+  if (!data.ok) {
+    const err = new Error(data.error || "Permintaan gagal.");
+    err.code = data.code || "";
+    throw err;
+  }
+  return data.data;
+}
+
+function setSession(token, role) {
+  state.token = token;
+  state.role = role;
+  sessionStorage.setItem("monitoringBkToken", token);
+  sessionStorage.setItem("monitoringBkRole", role);
+  logoutBtn.classList.remove("hidden");
+}
+
+function clearSession() {
+  state.token = "";
+  state.role = "";
+  state.student = null;
+  state.detail = null;
+  state.students = [];
+  state.adminDetailId = "";
+  sessionStorage.removeItem("monitoringBkToken");
+  sessionStorage.removeItem("monitoringBkRole");
+  logoutBtn.classList.add("hidden");
+}
+
+logoutBtn.addEventListener("click", () => {
+  clearSession();
+  renderLogin();
+  toast("Sudah keluar.");
+});
+
+function renderSetup() {
+  logoutBtn.classList.add("hidden");
+  app.innerHTML =
+    '<section class="card">' +
+      "<h2>Backend belum disambungkan</h2>" +
+      "<p>Halaman ini belum bisa dipakai mengisi monitoring karena alamat server Google Apps Script belum ditanam. Isian tidak akan tersimpan sebelum backend tersambung.</p>" +
+      '<div class="notice">Pengelola: deploy backend Apps Script dulu, lalu kirim URL Web App yang berakhiran /exec ke Muse untuk ditanam ke halaman ini. Untuk uji sesi ini saja, URL itu juga bisa ditempel di bawah.</div>' +
+      '<form id="setupForm">' +
+        '<div class="field"><label class="field-label" for="apiUrlInput">URL Web App Apps Script untuk uji</label>' +
+        '<input type="url" id="apiUrlInput" name="apiUrl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">' +
+        '<p class="hint">Hanya tersimpan di tab browser ini, bukan untuk siswa.</p></div>' +
+        '<button type="submit" class="btn">Sambungkan untuk uji</button>' +
+      "</form>" +
+    "</section>";
+  document.getElementById("setupForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const value = document.getElementById("apiUrlInput").value.trim();
+    if (!value) { toast("Tempel URL Web App dulu."); return; }
+    sessionStorage.setItem("monitoringBkApi", value);
+    renderLogin();
+  });
+}
+
+function renderLogin(message) {
+  logoutBtn.classList.add("hidden");
+  app.innerHTML =
+    '<section class="card">' +
+      "<h2>Masuk</h2>" +
+      '<p class="muted">Siswa masuk memakai kode akses dari guru BK. Guru BK masuk memakai PIN admin.</p>' +
+      (message ? '<div class="notice error" role="alert">' + esc(message) + "</div>" : "") +
+      '<div class="tabs" role="tablist" aria-label="Jenis masuk">' +
+        '<button type="button" class="tab-btn" role="tab" id="tabStudent" aria-selected="true">Siswa</button>' +
+        '<button type="button" class="tab-btn" role="tab" id="tabAdmin" aria-selected="false">Guru BK</button>' +
+      "</div>" +
+      '<form id="studentLoginForm">' +
+        '<div class="field"><label class="field-label" for="accessCode">Kode akses siswa</label>' +
+        '<input type="text" id="accessCode" name="accessCode" autocomplete="one-time-code" autocapitalize="characters" placeholder="Contoh: AB12-CD34">' +
+        '<p class="hint">Kode ini pribadi. Jangan dibagikan ke teman.</p></div>' +
+        '<button type="submit" class="btn" id="studentLoginBtn">Masuk sebagai siswa</button>' +
+      "</form>" +
+      '<form id="adminLoginForm" class="hidden">' +
+        '<div class="field"><label class="field-label" for="adminPin">PIN admin guru BK</label>' +
+        '<input type="password" id="adminPin" name="adminPin" autocomplete="current-password">' +
+        '<p class="hint">PIN hanya untuk guru BK dan pengelola.</p></div>' +
+        '<button type="submit" class="btn" id="adminLoginBtn">Masuk sebagai guru BK</button>' +
+      "</form>" +
+    "</section>";
+
+  const tabStudent = document.getElementById("tabStudent");
+  const tabAdmin = document.getElementById("tabAdmin");
+  const studentForm = document.getElementById("studentLoginForm");
+  const adminForm = document.getElementById("adminLoginForm");
+  function choose(admin) {
+    tabStudent.setAttribute("aria-selected", String(!admin));
+    tabAdmin.setAttribute("aria-selected", String(admin));
+    studentForm.classList.toggle("hidden", admin);
+    adminForm.classList.toggle("hidden", !admin);
+    document.getElementById(admin ? "adminPin" : "accessCode").focus();
+  }
+  tabStudent.addEventListener("click", () => choose(false));
+  tabAdmin.addEventListener("click", () => choose(true));
+
+  studentForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const btn = document.getElementById("studentLoginBtn");
+    btn.disabled = true;
+    btn.textContent = "Memeriksa kode...";
+    try {
+      const data = await api("loginStudent", { code: document.getElementById("accessCode").value });
+      setSession(data.token, "student");
+      state.student = data.student;
+      await loadStudentDetail(data.student.studentId);
+    } catch (err) {
+      renderLogin(err.message);
+    }
+  });
+
+  adminForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const btn = document.getElementById("adminLoginBtn");
+    btn.disabled = true;
+    btn.textContent = "Memeriksa PIN...";
+    try {
+      const data = await api("loginAdmin", { pin: document.getElementById("adminPin").value });
+      setSession(data.token, "admin");
+      await loadAdmin();
+    } catch (err) {
+      renderLogin(err.message);
+      document.getElementById("tabAdmin").click();
+    }
+  });
+}
+
+async function loadStudentDetail(studentId) {
+  app.innerHTML = loadingHtml("Memuat lembar monitoring...");
+  try {
+    state.detail = await api("getStudentDetail", { studentId: studentId });
+    state.student = state.detail.student;
+    renderStudent();
+  } catch (err) {
+    if (err.code === "UNAUTHORIZED" || err.code === "SESSION_EXPIRED") {
+      clearSession();
+      renderLogin(err.message);
+      return;
+    }
+    app.innerHTML = errorHtml(err.message);
+    bindReload(() => loadStudentDetail(studentId));
+  }
+}
+
+function bindReload(fn) {
+  const btn = app.querySelector('[data-action="reload"]');
+  if (btn) btn.addEventListener("click", fn);
+}
+
+function dailyEntry(date) {
+  return (state.detail.daily || []).find((entry) => entry.date === date) || null;
+}
+
+function specialEntry(taskId) {
+  return (state.detail.special || []).find((entry) => entry.taskId === taskId) || null;
+}
+
+function progressHtml(summary) {
+  return '<div class="progress-track" role="progressbar" aria-valuenow="' + summary.percent +
+    '" aria-valuemin="0" aria-valuemax="100" aria-label="Ketuntasan ' + summary.percent + ' persen">' +
+    '<div class="progress-fill" style="width:' + summary.percent + '%"></div></div>' +
+    '<div class="summary-row">' +
+      "<span>Ketuntasan <strong>" + summary.percent + "%</strong></span>" +
+      "<span>Pembiasaan <strong>" + summary.habitDone + " dari " + summary.habitTotal + "</strong></span>" +
+      "<span>Kegiatan khusus <strong>" + summary.specialDone + " dari " + summary.specialTotal + "</strong></span>" +
+      "<span>Paraf orang tua <strong>" + summary.parafCount + " hari</strong></span>" +
+    "</div>";
+}
+
+function renderStudent() {
+  const detail = state.detail;
+  const student = detail.student;
+  const tabs = [
+    ["harian", "Pembiasaan harian"],
+    ["khusus", "Kegiatan khusus"],
+    ["catatan", "Catatan orang tua"],
+    ["refleksi", "Panduan refleksi"]
+  ];
+  let html =
+    '<section class="card">' +
+      "<h2>" + esc(student.name) + "</h2>" +
+      '<p class="muted">' +
+        (student.className ? "Kelas " + esc(student.className) : "Kelas belum diisi") +
+        (student.bkTeacher ? " · Guru BK " + esc(student.bkTeacher) : "") +
+      "</p>" +
+      progressHtml(detail.summary) +
+    "</section>" +
+    '<section class="card">' +
+      '<div class="tabs" role="tablist" aria-label="Bagian monitoring">' +
+      tabs.map(([key, label]) =>
+        '<button type="button" class="tab-btn" role="tab" data-student-tab="' + key +
+        '" aria-selected="' + String(state.studentTab === key) + '">' + label + "</button>"
+      ).join("") +
+      "</div>" +
+      '<div id="studentTabBody"></div>' +
+    "</section>";
+  app.innerHTML = html;
+  app.querySelectorAll("[data-student-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.studentTab = btn.dataset.studentTab;
+      renderStudent();
+    });
+  });
+  const body = document.getElementById("studentTabBody");
+  if (state.studentTab === "harian") renderDailyTab(body);
+  else if (state.studentTab === "khusus") renderSpecialTab(body);
+  else if (state.studentTab === "catatan") renderParentNotesTab(body);
+  else renderReflectionTab(body);
+}
+
+function renderDailyTab(body) {
+  const entry = dailyEntry(state.selectedDate);
+  const habits = entry ? entry.habits : {};
+  body.innerHTML =
+    "<h3>Pembiasaan harian</h3>" +
+    '<p class="muted">Pilih tanggal, centang kegiatan yang sudah dilaksanakan, lalu simpan. Kegiatan yang tidak dapat dilakukan karena alasan tertentu dapat diberi keterangan pada catatan.</p>' +
+    '<div class="date-strip" aria-label="Pilih tanggal">' +
+    periodDates().map((date) => {
+      const filled = dailyEntry(date);
+      const count = filled ? HABITS.filter((h) => filled.habits[h.key]).length : 0;
+      return '<button type="button" class="date-chip" data-date="' + date + '" aria-pressed="' +
+        String(date === state.selectedDate) + '" aria-label="' + esc(formatDate(date)) + '">' +
+        '<span class="dow">' + esc(dayName(date)) + '</span>' +
+        '<span class="dnum">' + esc(formatShortDate(date)) + "</span>" +
+        '<span class="filled">' + (filled ? count + " dari 8" : "Belum diisi") + "</span></button>";
+    }).join("") +
+    "</div>" +
+    "<h3>" + esc(formatDate(state.selectedDate)) + "</h3>" +
+    '<form id="dailyForm"><div class="habit-list">' +
+    HABITS.map((habit) =>
+      '<label class="habit"><input type="checkbox" name="habit" value="' + habit.key + '"' +
+      (habits[habit.key] ? " checked" : "") + ">" +
+      "<span><span class=\"habit-title\">" + esc(habit.title) + "</span>" +
+      '<span class="habit-desc">' + esc(habit.desc) + "</span></span></label>"
+    ).join("") +
+    "</div>" +
+    '<div class="field"><label class="field-label" for="dailyNote">Catatan atau bukti kegiatan</label>' +
+    '<textarea id="dailyNote" maxlength="1000" placeholder="Tulis keterangan atau bukti singkat hari ini">' +
+    esc(entry ? entry.note : "") + "</textarea></div>" +
+    '<div class="actions"><button type="submit" class="btn" id="saveDailyBtn">Simpan isian hari ini</button></div>' +
+    "</form>" +
+    '<hr style="border:0;border-top:1px solid var(--line);margin:26px 0">' +
+    "<h3>Paraf orang tua</h3>" +
+    (entry && entry.parafName
+      ? '<div class="notice ok">Sudah diparaf oleh <strong>' + esc(entry.parafName) + "</strong> pada " +
+        esc(formatTimestamp(entry.parafAt)) + ".</div>" +
+        '<button type="button" class="btn secondary" id="cancelParafBtn">Batalkan paraf</button>'
+      : '<p class="muted">Orang tua atau wali memberi paraf setelah memeriksa kegiatan hari ini.</p>' +
+        '<form id="parafForm"><div class="field"><label class="field-label" for="parafName">Nama orang tua atau wali</label>' +
+        '<input type="text" id="parafName" autocomplete="name" maxlength="120"></div>' +
+        '<button type="submit" class="btn secondary" id="saveParafBtn">Beri paraf</button></form>');
+
+  body.querySelectorAll("[data-date]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.selectedDate = btn.dataset.date;
+      renderStudent();
+    });
+  });
+
+  async function saveDaily() {
+    const selected = {};
+    body.querySelectorAll('input[name="habit"]').forEach((box) => {
+      selected[box.value] = box.checked;
+    });
+    const data = await api("saveDaily", {
+      studentId: state.student.studentId,
+      date: state.selectedDate,
+      habits: selected,
+      note: document.getElementById("dailyNote").value
+    });
+    upsertLocalDaily(data.entry);
+    return data.entry;
+  }
+
+  document.getElementById("dailyForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const btn = document.getElementById("saveDailyBtn");
+    btn.disabled = true;
+    btn.textContent = "Menyimpan...";
+    try {
+      await saveDaily();
+      await refreshDetail(false);
+      toast("Isian " + formatShortDate(state.selectedDate) + " tersimpan.");
+    } catch (err) {
+      toast(err.message);
+      btn.disabled = false;
+      btn.textContent = "Simpan isian hari ini";
+    }
+  });
+
+  const parafForm = document.getElementById("parafForm");
+  if (parafForm) {
+    parafForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const btn = document.getElementById("saveParafBtn");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan paraf...";
+      try {
+        await saveDaily();
+        const data = await api("saveParaf", {
+          studentId: state.student.studentId,
+          date: state.selectedDate,
+          parafName: document.getElementById("parafName").value
+        });
+        upsertLocalDaily(data.entry);
+        await refreshDetail(false);
+        toast("Paraf orang tua tersimpan.");
+      } catch (err) {
+        toast(err.message);
+        btn.disabled = false;
+        btn.textContent = "Beri paraf";
+      }
+    });
+  }
+
+  const cancelBtn = document.getElementById("cancelParafBtn");
+  if (cancelBtn) {
+    cancelBtn.addEventListener("click", async () => {
+      cancelBtn.disabled = true;
+      try {
+        const data = await api("saveParaf", {
+          studentId: state.student.studentId,
+          date: state.selectedDate,
+          cancel: true
+        });
+        upsertLocalDaily(data.entry);
+        await refreshDetail(false);
+        toast("Paraf dibatalkan.");
+      } catch (err) {
+        toast(err.message);
+        cancelBtn.disabled = false;
+      }
+    });
+  }
+}
+
+function upsertLocalDaily(entry) {
+  const list = state.detail.daily || [];
+  const index = list.findIndex((item) => item.date === entry.date);
+  if (index >= 0) list[index] = entry;
+  else list.push(entry);
+  state.detail.daily = list;
+}
+
+async function refreshDetail(rerenderAdmin) {
+  state.detail = await api("getStudentDetail", { studentId: state.student.studentId });
+  state.student = state.detail.student;
+  if (state.role === "admin" && rerenderAdmin) renderAdmin();
+  else renderStudent();
+}
+
+function renderSpecialTab(body) {
+  body.innerHTML =
+    "<h3>Kegiatan khusus dan kajian hari Kamis</h3>" +
+    '<p class="muted">Centang selesai sesudah tugas dikerjakan, lalu tulis catatan atau bukti singkatnya.</p>' +
+    SPECIAL_TASKS.map((task) => {
+      const entry = specialEntry(task.id);
+      return '<article class="task-card">' +
+        '<p class="task-date">' + esc(formatDate(task.date)) + "</p>" +
+        "<h3>" + esc(task.title) + "</h3>" +
+        "<p>" + esc(task.desc) + "</p>" +
+        '<p class="small"><strong>Bukti yang dikumpulkan:</strong> ' + esc(task.proof) + "</p>" +
+        '<label class="task-check"><input type="checkbox" id="done-' + task.id + '"' +
+        (entry && entry.done ? " checked" : "") + "> Selesai</label>" +
+        '<div class="field"><label class="field-label" for="note-' + task.id + '">Catatan atau bukti</label>' +
+        '<textarea id="note-' + task.id + '" maxlength="1000" placeholder="Tulis catatan singkat, misalnya nama file foto atau ringkasan hasil">' +
+        esc(entry ? entry.note : "") + "</textarea></div>" +
+        '<button type="button" class="btn secondary small-btn" data-save-task="' + task.id + '">Simpan kegiatan ini</button>' +
+        "</article>";
+    }).join("");
+
+  body.querySelectorAll("[data-save-task]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const taskId = btn.dataset.saveTask;
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+      try {
+        await api("saveSpecial", {
+          studentId: state.student.studentId,
+          taskId: taskId,
+          done: document.getElementById("done-" + taskId).checked,
+          note: document.getElementById("note-" + taskId).value
+        });
+        await refreshDetail(false);
+        toast("Kegiatan khusus tersimpan.");
+      } catch (err) {
+        toast(err.message);
+        btn.disabled = false;
+        btn.textContent = "Simpan kegiatan ini";
+      }
+    });
+  });
+}
+
+function renderParentNotesTab(body) {
+  const notes = state.detail.parentNotes || {};
+  body.innerHTML =
+    "<h3>Catatan orang tua</h3>" +
+    '<p class="muted">Diisi orang tua atau wali selama masa pembinaan di rumah.</p>' +
+    '<form id="parentNotesForm">' +
+      '<div class="field"><label class="field-label" for="notePositive">Hal positif atau perkembangan yang terlihat</label>' +
+      '<textarea id="notePositive" maxlength="1000">' + esc(notes.positive || "") + "</textarea></div>" +
+      '<div class="field"><label class="field-label" for="noteGuidance">Hal yang masih perlu dibimbing</label>' +
+      '<textarea id="noteGuidance" maxlength="1000">' + esc(notes.needsGuidance || "") + "</textarea></div>" +
+      '<div class="field"><label class="field-label" for="noteRecommendation">Catatan atau rekomendasi orang tua atau wali</label>' +
+      '<textarea id="noteRecommendation" maxlength="1000">' + esc(notes.recommendation || "") + "</textarea></div>" +
+      (notes.updatedAt ? '<p class="hint">Terakhir disimpan ' + esc(formatTimestamp(notes.updatedAt)) + ".</p>" : "") +
+      '<button type="submit" class="btn" id="saveNotesBtn">Simpan catatan orang tua</button>' +
+    "</form>";
+  document.getElementById("parentNotesForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const btn = document.getElementById("saveNotesBtn");
+    btn.disabled = true;
+    btn.textContent = "Menyimpan...";
+    try {
+      await api("saveParentNotes", {
+        studentId: state.student.studentId,
+        positive: document.getElementById("notePositive").value,
+        needsGuidance: document.getElementById("noteGuidance").value,
+        recommendation: document.getElementById("noteRecommendation").value
+      });
+      await refreshDetail(false);
+      toast("Catatan orang tua tersimpan.");
+    } catch (err) {
+      toast(err.message);
+      btn.disabled = false;
+      btn.textContent = "Simpan catatan orang tua";
+    }
+  });
+}
+
+function renderReflectionTab(body) {
+  body.innerHTML =
+    "<h3>Panduan refleksi</h3>" +
+    '<p class="muted">Pertanyaan ini panduan menulis lembar refleksi. Jawabannya ditulis pada lembar refleksi tulis tangan sesuai tugas kegiatan khusus.</p>' +
+    '<ol class="reflection">' +
+    REFLECTION_QUESTIONS.map((q) => "<li>" + esc(q) + "</li>").join("") +
+    "</ol>";
+}
+
+async function loadAdmin() {
+  app.innerHTML = loadingHtml("Memuat daftar siswa...");
+  try {
+    const data = await api("listStudents", {});
+    state.students = data.students || [];
+    renderAdmin();
+  } catch (err) {
+    if (err.code === "UNAUTHORIZED" || err.code === "SESSION_EXPIRED" || err.code === "FORBIDDEN") {
+      clearSession();
+      renderLogin(err.message);
+      return;
+    }
+    app.innerHTML = errorHtml(err.message);
+    bindReload(loadAdmin);
+  }
+}
+
+function renderAdmin() {
+  const students = state.students;
+  let html =
+    '<section class="card">' +
+      "<h2>Dashboard guru BK</h2>" +
+      '<p class="muted">Pantau ketuntasan siswa, tambah siswa, reset kode akses, dan unduh rekap.</p>' +
+      '<div class="actions">' +
+        '<button type="button" class="btn" id="addStudentBtn">Tambah siswa</button>' +
+        '<button type="button" class="btn secondary" id="exportCsvBtn">Unduh rekap CSV</button>' +
+        '<button type="button" class="btn secondary" id="changePinBtn">Ganti PIN admin</button>' +
+      "</div>" +
+    "</section>" +
+    '<section class="card">' +
+      "<h2>Daftar siswa</h2>";
+  if (!students.length) {
+    html += '<div class="notice">Belum ada siswa. Tambah siswa pertama, lalu kirim kode aksesnya secara pribadi ke siswa atau orang tua.</div>';
+  } else {
+    html += students.map((student) =>
+      '<article class="student-card">' +
+        '<div class="student-head"><div>' +
+          "<h3>" + esc(student.name) + "</h3>" +
+          '<p class="muted small">' +
+            (student.className ? "Kelas " + esc(student.className) : "Kelas belum diisi") +
+            (student.bkTeacher ? " · Guru BK " + esc(student.bkTeacher) : "") +
+          "</p>" +
+          '<p><span class="pill">' + student.daysFilled + ' hari terisi</span> ' +
+          '<span class="pill peach">' + student.parafCount + ' paraf</span> ' +
+          '<span class="pill sky">Kegiatan khusus ' + student.specialDone + " dari " + student.specialTotal + "</span></p>" +
+        "</div>" +
+        '<div><div class="percent">' + student.percent + '%</div><div class="small muted">ketuntasan</div></div></div>' +
+        progressHtml(student) +
+        '<div class="actions" style="margin-top:16px">' +
+          '<button type="button" class="btn small-btn" data-detail="' + esc(student.studentId) + '">Lihat detail</button>' +
+          '<button type="button" class="btn secondary small-btn" data-edit="' + esc(student.studentId) + '">Ubah data</button>' +
+          '<button type="button" class="btn secondary small-btn" data-reset="' + esc(student.studentId) + '">Reset kode</button>' +
+          '<button type="button" class="btn danger small-btn" data-delete="' + esc(student.studentId) + '">Hapus</button>' +
+        "</div>" +
+      "</article>"
+    ).join("");
+  }
+  html += "</section>";
+  if (state.adminDetailId && state.detail && state.detail.student.studentId === state.adminDetailId) {
+    html += adminDetailHtml(state.detail);
+  }
+  app.innerHTML = html;
+
+  document.getElementById("addStudentBtn").addEventListener("click", () => openStudentForm(null));
+  document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+  document.getElementById("changePinBtn").addEventListener("click", openChangePin);
+  app.querySelectorAll("[data-detail]").forEach((btn) =>
+    btn.addEventListener("click", () => loadAdminDetail(btn.dataset.detail)));
+  app.querySelectorAll("[data-edit]").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      const student = state.students.find((s) => s.studentId === btn.dataset.edit);
+      openStudentForm(student);
+    }));
+  app.querySelectorAll("[data-reset]").forEach((btn) =>
+    btn.addEventListener("click", () => confirmResetCode(btn.dataset.reset)));
+  app.querySelectorAll("[data-delete]").forEach((btn) =>
+    btn.addEventListener("click", () => confirmDeleteStudent(btn.dataset.delete)));
+  const closeDetail = document.getElementById("closeAdminDetail");
+  if (closeDetail) closeDetail.addEventListener("click", () => {
+    state.adminDetailId = "";
+    state.detail = null;
+    renderAdmin();
+  });
+}
+
+async function loadAdminDetail(studentId) {
+  try {
+    state.detail = await api("getStudentDetail", { studentId: studentId });
+    state.student = state.detail.student;
+    state.adminDetailId = studentId;
+    renderAdmin();
+    const el = document.getElementById("adminDetailCard");
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (err) {
+    toast(err.message);
+  }
+}
+
+function adminDetailHtml(detail) {
+  const student = detail.student;
+  const dailyRows = periodDates().map((date) => {
+    const entry = (detail.daily || []).find((item) => item.date === date);
+    const count = entry ? HABITS.filter((h) => entry.habits[h.key]).length : 0;
+    return "<tr><td>" + esc(formatShortDate(date)) + "</td><td>" + count + " dari 8</td><td>" +
+      esc(entry ? entry.note : "") + "</td><td>" +
+      esc(entry && entry.parafName ? entry.parafName + ", " + formatTimestamp(entry.parafAt) : "Belum diparaf") +
+      "</td></tr>";
+  }).join("");
+  const specialRows = SPECIAL_TASKS.map((task) => {
+    const entry = (detail.special || []).find((item) => item.taskId === task.id);
+    return "<tr><td>" + esc(formatShortDate(task.date)) + "</td><td>" + esc(task.title) + "</td><td>" +
+      (entry && entry.done ? "Selesai" : "Belum selesai") + "</td><td>" + esc(entry ? entry.note : "") + "</td></tr>";
+  }).join("");
+  const notes = detail.parentNotes || {};
+  return '<section class="card" id="adminDetailCard">' +
+    '<div class="student-head"><div><h2>Detail ' + esc(student.name) + "</h2>" +
+    '<p class="muted">' + (student.className ? "Kelas " + esc(student.className) : "") +
+    (student.bkTeacher ? " · Guru BK " + esc(student.bkTeacher) : "") + "</p></div>" +
+    '<button type="button" class="btn secondary small-btn" id="closeAdminDetail">Tutup detail</button></div>' +
+    progressHtml(detail.summary) +
+    "<h3 style=\"margin-top:22px\">Pembiasaan harian</h3>" +
+    '<div class="table-scroll"><table class="detail-table"><thead><tr><th>Tanggal</th><th>Tercentang</th><th>Catatan atau bukti</th><th>Paraf orang tua</th></tr></thead><tbody>' +
+    dailyRows + "</tbody></table></div>" +
+    "<h3 style=\"margin-top:22px\">Kegiatan khusus</h3>" +
+    '<div class="table-scroll"><table class="detail-table"><thead><tr><th>Tanggal</th><th>Kegiatan</th><th>Status</th><th>Catatan atau bukti</th></tr></thead><tbody>' +
+    specialRows + "</tbody></table></div>" +
+    "<h3 style=\"margin-top:22px\">Catatan orang tua</h3>" +
+    "<p><strong>Hal positif:</strong> " + esc(notes.positive || "Belum diisi") + "</p>" +
+    "<p><strong>Hal yang masih perlu dibimbing:</strong> " + esc(notes.needsGuidance || "Belum diisi") + "</p>" +
+    "<p><strong>Catatan atau rekomendasi:</strong> " + esc(notes.recommendation || "Belum diisi") + "</p>" +
+  "</section>";
+}
+
+function openModal(html) {
+  modalBody.innerHTML = html;
+  if (typeof modal.showModal === "function") modal.showModal();
+  else modal.setAttribute("open", "");
+  const first = modalBody.querySelector("input, textarea, button");
+  if (first) first.focus();
+}
+
+function closeModal() {
+  if (typeof modal.close === "function" && modal.open) modal.close();
+  else modal.removeAttribute("open");
+}
+
+modal.addEventListener("click", (event) => {
+  if (event.target === modal) closeModal();
+});
+
+function openStudentForm(student) {
+  const editing = Boolean(student);
+  openModal(
+    '<h2 id="modalTitle">' + (editing ? "Ubah data siswa" : "Tambah siswa") + "</h2>" +
+    '<form id="studentForm">' +
+      '<div class="field"><label class="field-label" for="studentName">Nama siswa</label>' +
+      '<input type="text" id="studentName" maxlength="120" value="' + esc(editing ? student.name : "") + '"></div>' +
+      '<div class="field"><label class="field-label" for="studentClass">Kelas</label>' +
+      '<input type="text" id="studentClass" maxlength="60" value="' + esc(editing ? student.className : "") + '"></div>' +
+      '<div class="field"><label class="field-label" for="studentBk">Guru BK</label>' +
+      '<input type="text" id="studentBk" maxlength="120" value="' + esc(editing ? student.bkTeacher : "") + '"></div>' +
+      '<div class="actions"><button type="submit" class="btn" id="saveStudentBtn">' +
+      (editing ? "Simpan perubahan" : "Tambah dan buat kode") + "</button>" +
+      '<button type="button" class="btn secondary" id="cancelModalBtn">Batal</button></div>' +
+    "</form>"
+  );
+  document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
+  document.getElementById("studentForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const btn = document.getElementById("saveStudentBtn");
+    btn.disabled = true;
+    btn.textContent = "Menyimpan...";
+    const payload = {
+      name: document.getElementById("studentName").value,
+      className: document.getElementById("studentClass").value,
+      bkTeacher: document.getElementById("studentBk").value
+    };
+    try {
+      if (editing) {
+        payload.studentId = student.studentId;
+        await api("updateStudent", payload);
+        closeModal();
+        await loadAdmin();
+        toast("Data siswa diperbarui.");
+      } else {
+        const data = await api("addStudent", payload);
+        showAccessCode(data.student, data.accessCode);
+        const list = await api("listStudents", {});
+        state.students = list.students || [];
+      }
+    } catch (err) {
+      toast(err.message);
+      btn.disabled = false;
+      btn.textContent = editing ? "Simpan perubahan" : "Tambah dan buat kode";
+    }
+  });
+}
+
+function showAccessCode(student, code) {
+  openModal(
+    '<h2 id="modalTitle">Kode akses ' + esc(student.name) + "</h2>" +
+    "<p>Kode ini hanya ditampilkan sekarang. Kirim secara pribadi ke siswa atau orang tua, jangan di grup.</p>" +
+    '<div class="code-box" id="accessCodeBox">' + esc(code) + "</div>" +
+    '<div class="actions"><button type="button" class="btn" id="copyCodeBtn">Salin kode</button>' +
+    '<button type="button" class="btn secondary" id="doneCodeBtn">Selesai</button></div>'
+  );
+  document.getElementById("copyCodeBtn").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      toast("Kode akses tersalin.");
+    } catch (err) {
+      toast("Salin manual kode yang tampil.");
+    }
+  });
+  document.getElementById("doneCodeBtn").addEventListener("click", () => {
+    closeModal();
+    renderAdmin();
+  });
+}
+
+function confirmResetCode(studentId) {
+  const student = state.students.find((s) => s.studentId === studentId);
+  openModal(
+    '<h2 id="modalTitle">Reset kode akses?</h2>' +
+    "<p>Kode lama " + esc(student ? student.name : "siswa ini") + " langsung tidak bisa dipakai. Kode baru hanya ditampilkan sekali sesudah reset.</p>" +
+    '<div class="actions"><button type="button" class="btn danger" id="doResetBtn">Reset kode</button>' +
+    '<button type="button" class="btn secondary" id="cancelModalBtn">Batal</button></div>'
+  );
+  document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
+  document.getElementById("doResetBtn").addEventListener("click", async () => {
+    const btn = document.getElementById("doResetBtn");
+    btn.disabled = true;
+    try {
+      const data = await api("resetStudentCode", { studentId: studentId });
+      showAccessCode(data.student, data.accessCode);
+    } catch (err) {
+      toast(err.message);
+      btn.disabled = false;
+    }
+  });
+}
+
+function confirmDeleteStudent(studentId) {
+  const student = state.students.find((s) => s.studentId === studentId);
+  openModal(
+    '<h2 id="modalTitle">Hapus siswa ini?</h2>' +
+    "<p>Seluruh isian harian, kegiatan khusus, paraf, dan catatan orang tua milik " +
+    esc(student ? student.name : "siswa ini") + " ikut terhapus. Tindakan ini tidak bisa dibatalkan.</p>" +
+    '<div class="actions"><button type="button" class="btn danger" id="doDeleteBtn">Hapus siswa dan datanya</button>' +
+    '<button type="button" class="btn secondary" id="cancelModalBtn">Batal</button></div>'
+  );
+  document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
+  document.getElementById("doDeleteBtn").addEventListener("click", async () => {
+    const btn = document.getElementById("doDeleteBtn");
+    btn.disabled = true;
+    try {
+      await api("deleteStudent", { studentId: studentId });
+      closeModal();
+      state.adminDetailId = "";
+      state.detail = null;
+      await loadAdmin();
+      toast("Siswa dan datanya terhapus.");
+    } catch (err) {
+      toast(err.message);
+      btn.disabled = false;
+    }
+  });
+}
+
+function openChangePin() {
+  openModal(
+    '<h2 id="modalTitle">Ganti PIN admin</h2>' +
+    '<form id="changePinForm">' +
+      '<div class="field"><label class="field-label" for="oldPin">PIN lama</label>' +
+      '<input type="password" id="oldPin" autocomplete="current-password"></div>' +
+      '<div class="field"><label class="field-label" for="newPin">PIN baru</label>' +
+      '<input type="password" id="newPin" autocomplete="new-password">' +
+      '<p class="hint">Minimal 6 karakter.</p></div>' +
+      '<div class="actions"><button type="submit" class="btn" id="savePinBtn">Simpan PIN baru</button>' +
+      '<button type="button" class="btn secondary" id="cancelModalBtn">Batal</button></div>' +
+    "</form>"
+  );
+  document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
+  document.getElementById("changePinForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const btn = document.getElementById("savePinBtn");
+    btn.disabled = true;
+    try {
+      await api("changeAdminPin", {
+        oldPin: document.getElementById("oldPin").value,
+        newPin: document.getElementById("newPin").value
+      });
+      closeModal();
+      toast("PIN admin diganti.");
+    } catch (err) {
+      toast(err.message);
+      btn.disabled = false;
+    }
+  });
+}
+
+async function exportCsv() {
+  const btn = document.getElementById("exportCsvBtn");
+  btn.disabled = true;
+  btn.textContent = "Menyiapkan CSV...";
+  try {
+    const data = await api("exportCsv", {});
+    const blob = new Blob([data.csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = data.filename || "rekap-monitoring-pembinaan-bk.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    toast("Rekap CSV terunduh.");
+  } catch (err) {
+    toast(err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Unduh rekap CSV";
+  }
+}
+
+async function init() {
+  if (!resolveApiUrl()) {
+    renderSetup();
+    return;
+  }
+  if (state.token && state.role === "admin") {
+    logoutBtn.classList.remove("hidden");
+    await loadAdmin();
+    return;
+  }
+  if (state.token && state.role === "student") {
+    logoutBtn.classList.remove("hidden");
+    app.innerHTML = loadingHtml("Memuat lembar monitoring...");
+    try {
+      state.detail = await api("getStudentDetail", {});
+      state.student = state.detail.student;
+      renderStudent();
+    } catch (err) {
+      clearSession();
+      renderLogin(err.message);
+    }
+    return;
+  }
+  renderLogin();
+}
+
+init();
+</script>
+</body>
+</html>
