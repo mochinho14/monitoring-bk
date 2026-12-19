@@ -35,7 +35,7 @@
   body {
     margin: 0; background: var(--bg); color: var(--ink);
     font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-    font-size: 16px; line-height: 1.55;
+    font-size: 17px; line-height: 1.55;
   }
   button, input, textarea, select { font: inherit; }
   button, label.habit, .date-chip, .task-check { cursor: pointer; }
@@ -126,7 +126,53 @@
   label.habit:hover { background: var(--surface-soft); }
   label.habit input[type="checkbox"] { width: 26px; height: 26px; flex: 0 0 auto; margin: 2px 0 0; accent-color: var(--mustard); }
   .habit-title { font-weight: 700; display: block; }
-  .habit-desc { color: var(--muted); font-size: 14px; display: block; margin-top: 2px; }
+  .habit-desc { color: var(--muted); font-size: 15px; display: block; margin-top: 2px; }
+  .habit-card {
+    border: 1px solid var(--line); border-radius: 14px; padding: 16px;
+    background: #fff;
+  }
+  .habit-check {
+    display: flex; gap: 14px; align-items: flex-start; cursor: pointer;
+    min-height: 48px; margin-bottom: 12px;
+  }
+  .habit-check input[type="checkbox"] {
+    width: 28px; height: 28px; flex: 0 0 auto; margin: 2px 0 0;
+    accent-color: var(--mustard);
+  }
+  .habit-card .field { margin-bottom: 12px; }
+  .habit-card textarea { min-height: 78px; }
+  .photo-row { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+  .photo-preview {
+    width: 112px; height: 112px; aspect-ratio: 1; flex: 0 0 auto;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft);
+    display: grid; place-items: center; overflow: hidden; color: var(--muted);
+    font-size: 14px; text-align: center; padding: 8px;
+  }
+  .photo-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo-controls { flex: 1 1 180px; min-width: min(100%, 180px); }
+  .photo-status { color: var(--muted); font-size: 15px; margin: 8px 0 0; }
+  .photo-status.error { color: var(--danger); font-weight: 700; }
+  .photo-status.ok { color: #24452a; font-weight: 700; }
+  .file-label { position: relative; overflow: hidden; }
+  .file-label input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+  }
+  .file-label:focus-within { outline: 3px solid var(--mustard-dark); outline-offset: 2px; }
+  .legacy-note { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .admin-day { border-top: 1px solid var(--line); padding: 18px 0 6px; }
+  .admin-day:first-of-type { border-top: 0; }
+  .admin-evidence { display: grid; gap: 10px; margin: 12px 0 16px; }
+  .admin-evidence-item {
+    display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap;
+    border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: #fff;
+  }
+  .admin-evidence-text { flex: 1 1 220px; min-width: min(100%, 220px); overflow-wrap: anywhere; }
+  .admin-photo-btn { padding: 0; border: 0; background: transparent; }
+  .admin-photo-btn .photo-preview { width: 96px; height: 96px; }
+  .photo-modal-img {
+    display: block; width: 100%; height: auto; max-height: 72vh;
+    object-fit: contain; border-radius: 12px; background: var(--surface-soft);
+  }
   .task-card, .student-card { border: 1px solid var(--line); border-radius: 14px; padding: 18px; background: #fff; }
   .task-card + .task-card, .student-card + .student-card { margin-top: 12px; }
   .task-date { color: var(--mustard-dark); font-weight: 800; font-size: 14px; margin-bottom: 4px; }
@@ -215,14 +261,14 @@ const PERIOD_START = "2026-12-21";
 const PERIOD_END = "2027-01-10";
 
 const HABITS = [
-  { key: "mqPagi", title: "Kajian MQ pagi", desc: "Menyimak dan meresume kajian MQ pagi." },
-  { key: "br3tRumah", title: "BR3T di rumah", desc: "Membersihkan kamar atau rumah sendiri dan membantu orang tua." },
-  { key: "olahraga", title: "Olahraga", desc: "Pilih salah satu: berenang, jogging, peregangan, berkuda, atau memanah." },
-  { key: "dietGula", title: "Membatasi asupan gula", desc: "Sesuai arahan pembinaan." },
-  { key: "dietDagingMerah", title: "Membatasi asupan daging merah", desc: "Sesuai arahan pembinaan." },
-  { key: "bondingOrangTua", title: "Bonding dengan orang tua", desc: "Percakapan berkualitas dengan orang tua." },
-  { key: "istigfar", title: "Istigfar 1.000 kali", desc: "Centang sesudah selesai dilakukan." },
-  { key: "batasiGadget", title: "Membatasi penggunaan gadget", desc: "Sesuai kesepakatan keluarga." }
+  { key: "mqPagi", title: "Kajian MQ pagi", desc: "Menyimak dan meresume kajian MQ pagi.", photo: true },
+  { key: "br3tRumah", title: "BR3T di rumah", desc: "Membersihkan kamar atau rumah sendiri dan membantu orang tua.", photo: true },
+  { key: "olahraga", title: "Olahraga", desc: "Pilih salah satu: berenang, jogging, peregangan, berkuda, atau memanah.", photo: true },
+  { key: "dietGula", title: "Membatasi asupan gula", desc: "Sesuai arahan pembinaan.", photo: false },
+  { key: "dietDagingMerah", title: "Membatasi asupan daging merah", desc: "Sesuai arahan pembinaan.", photo: false },
+  { key: "bondingOrangTua", title: "Bonding dengan orang tua", desc: "Percakapan berkualitas dengan orang tua.", photo: true },
+  { key: "istigfar", title: "Istigfar 1.000 kali", desc: "Centang sesudah selesai dilakukan.", photo: false },
+  { key: "batasiGadget", title: "Membatasi penggunaan gadget", desc: "Sesuai kesepakatan keluarga.", photo: false }
 ];
 
 const SPECIAL_TASKS = [
@@ -302,12 +348,13 @@ const state = {
   students: [],
   selectedDate: defaultDate(),
   studentTab: "harian",
-  adminDetailId: ""
+  adminDetailId: "",
+  evidencePerHabit: false,
+  capabilitiesChecked: false,
+  photoCache: {}
 };
 
 function resolveApiUrl() {
-  const fromQuery = new URLSearchParams(location.search).get("api");
-  if (fromQuery) sessionStorage.setItem("monitoringBkApi", fromQuery.trim());
   return (API_URL || sessionStorage.getItem("monitoringBkApi") || "").trim();
 }
 
@@ -429,6 +476,17 @@ function clearSession() {
   logoutBtn.classList.add("hidden");
 }
 
+async function loadCapabilities() {
+  try {
+    const data = await api("capabilities", {});
+    state.evidencePerHabit = Boolean(data && data.evidencePerHabit);
+  } catch (err) {
+    state.evidencePerHabit = false;
+  }
+  state.capabilitiesChecked = true;
+  return state.evidencePerHabit;
+}
+
 logoutBtn.addEventListener("click", () => {
   clearSession();
   renderLogin();
@@ -506,6 +564,7 @@ function renderLogin(message) {
       const data = await api("loginStudent", { code: document.getElementById("accessCode").value });
       setSession(data.token, "student");
       state.student = data.student;
+      await loadCapabilities();
       await loadStudentDetail(data.student.studentId);
     } catch (err) {
       renderLogin(err.message);
@@ -520,6 +579,7 @@ function renderLogin(message) {
     try {
       const data = await api("loginAdmin", { pin: document.getElementById("adminPin").value });
       setSession(data.token, "admin");
+      await loadCapabilities();
       await loadAdmin();
     } catch (err) {
       renderLogin(err.message);
@@ -614,9 +674,14 @@ function renderStudent() {
 function renderDailyTab(body) {
   const entry = dailyEntry(state.selectedDate);
   const habits = entry ? entry.habits : {};
+  const evidence = entry && entry.evidence ? entry.evidence : {};
+  const perHabit = state.evidencePerHabit;
   body.innerHTML =
     "<h3>Pembiasaan harian</h3>" +
-    '<p class="muted">Pilih tanggal, centang kegiatan yang sudah dilaksanakan, lalu simpan. Kegiatan yang tidak dapat dilakukan karena alasan tertentu dapat diberi keterangan pada catatan.</p>' +
+    (perHabit
+      ? '<p class="muted">Centang kegiatan yang sudah dilaksanakan. Keterangan diisi pada poinnya masing-masing dan boleh dikosongkan. Foto bukti hanya untuk Kajian MQ pagi, BR3T di rumah, Olahraga, dan Bonding dengan orang tua. Bila kegiatan belum terlaksana, alasannya juga ditulis pada poin itu.</p>'
+      : '<p class="muted">Pilih tanggal, centang kegiatan yang sudah dilaksanakan, lalu simpan.</p>' +
+        '<div class="notice" role="status">Keterangan dan foto bukti per poin menunggu pembaruan server. Untuk sekarang isi catatan total hari ini di bawah. Isian tetap tersimpan.</div>') +
     '<div class="date-strip" aria-label="Pilih tanggal">' +
     periodDates().map((date) => {
       const filled = dailyEntry(date);
@@ -630,16 +695,43 @@ function renderDailyTab(body) {
     "</div>" +
     "<h3>" + esc(formatDate(state.selectedDate)) + "</h3>" +
     '<form id="dailyForm"><div class="habit-list">' +
-    HABITS.map((habit) =>
-      '<label class="habit"><input type="checkbox" name="habit" value="' + habit.key + '"' +
-      (habits[habit.key] ? " checked" : "") + ">" +
-      "<span><span class=\"habit-title\">" + esc(habit.title) + "</span>" +
-      '<span class="habit-desc">' + esc(habit.desc) + "</span></span></label>"
-    ).join("") +
+    HABITS.map((habit) => {
+      const item = evidence[habit.key] || {};
+      const head =
+        '<label class="habit-check"><input type="checkbox" name="habit" value="' + habit.key + '"' +
+        (habits[habit.key] ? " checked" : "") + ">" +
+        "<span><span class=\"habit-title\">" + esc(habit.title) + "</span>" +
+        '<span class="habit-desc">' + esc(habit.desc) + "</span></span></label>";
+      if (!perHabit) return '<div class="habit-card">' + head + "</div>";
+      return '<div class="habit-card" data-habit-card="' + habit.key + '">' + head +
+        '<div class="field"><label class="field-label" for="evidence-note-' + habit.key + '">Keterangan kegiatan (boleh kosong)</label>' +
+        '<textarea id="evidence-note-' + habit.key + '" maxlength="500" placeholder="Tulis kegiatan yang dilakukan, atau alasan bila belum terlaksana">' +
+        esc(item.note || "") + "</textarea></div>" +
+        (!habit.photo
+          ? '<p class="hint">Poin ini cukup diisi keterangan, tanpa foto bukti.</p></div>'
+          : '<div class="field"><span class="field-label" id="photo-label-' + habit.key + '">Foto bukti (boleh kosong)</span>' +
+        '<div class="photo-row">' +
+          '<div class="photo-preview" data-photo-preview="' + habit.key + '" aria-label="Foto bukti ' + esc(habit.title) + '">' +
+          (item.hasPhoto ? "Memuat foto..." : "Belum ada foto") + "</div>" +
+          '<div class="photo-controls"><div class="actions">' +
+            '<label class="btn secondary small-btn file-label"><span data-photo-action-label="' + habit.key + '">' +
+            (item.hasPhoto ? "Ganti foto" : "Pilih foto") + "</span>" +
+            '<input type="file" accept="image/*" data-photo-input="' + habit.key + '" aria-labelledby="photo-label-' + habit.key + '"></label>' +
+            '<button type="button" class="btn secondary small-btn' + (item.hasPhoto ? "" : " hidden") +
+            '" data-photo-delete="' + habit.key + '">Hapus foto</button>' +
+          "</div>" +
+          '<p class="photo-status" data-photo-status="' + habit.key + '" role="status" aria-live="polite">' +
+          (item.hasPhoto ? "Foto bukti sudah tersimpan." : "") + "</p></div>" +
+        "</div></div></div>");
+    }).join("") +
     "</div>" +
-    '<div class="field"><label class="field-label" for="dailyNote">Catatan atau bukti kegiatan</label>' +
-    '<textarea id="dailyNote" maxlength="1000" placeholder="Tulis keterangan atau bukti singkat hari ini">' +
-    esc(entry ? entry.note : "") + "</textarea></div>" +
+    (perHabit
+      ? (entry && entry.note
+          ? '<div class="notice"><strong>Catatan lama</strong><div class="legacy-note">' + esc(entry.note) + "</div></div>"
+          : "")
+      : '<div class="field"><label class="field-label" for="dailyNote">Catatan atau bukti hari ini</label>' +
+        '<textarea id="dailyNote" maxlength="1000" placeholder="Tulis keterangan kegiatan, atau alasan bila ada pembiasaan yang tidak dapat dilakukan">' +
+        esc(entry ? entry.note : "") + "</textarea></div>") +
     '<div class="actions"><button type="submit" class="btn" id="saveDailyBtn">Simpan isian hari ini</button></div>' +
     "</form>" +
     '<hr style="border:0;border-top:1px solid var(--line);margin:26px 0">' +
@@ -660,17 +752,29 @@ function renderDailyTab(body) {
     });
   });
 
+  if (perHabit) bindEvidencePhotos(body, entry);
+
   async function saveDaily() {
     const selected = {};
     body.querySelectorAll('input[name="habit"]').forEach((box) => {
       selected[box.value] = box.checked;
     });
-    const data = await api("saveDaily", {
+    const payload = {
       studentId: state.student.studentId,
       date: state.selectedDate,
-      habits: selected,
-      note: document.getElementById("dailyNote").value
-    });
+      habits: selected
+    };
+    if (perHabit) {
+      payload.evidence = {};
+      HABITS.forEach((habit) => {
+        payload.evidence[habit.key] = {
+          note: document.getElementById("evidence-note-" + habit.key).value
+        };
+      });
+    } else {
+      payload.note = document.getElementById("dailyNote").value;
+    }
+    const data = await api("saveDaily", payload);
     upsertLocalDaily(data.entry);
     return data.entry;
   }
@@ -735,6 +839,177 @@ function renderDailyTab(body) {
       }
     });
   }
+}
+
+function photoCacheKey(studentId, date, habitKey, fileId) {
+  return [studentId, date, habitKey, fileId].join("|");
+}
+
+async function fetchEvidencePhoto(studentId, date, habitKey, fileId) {
+  const key = photoCacheKey(studentId, date, habitKey, fileId);
+  if (state.photoCache[key]) return state.photoCache[key];
+  const data = await api("getEvidencePhoto", {
+    studentId: studentId, date: date, habitKey: habitKey, fileId: fileId
+  });
+  state.photoCache[key] = data.dataUrl;
+  return data.dataUrl;
+}
+
+function setPhotoStatus(body, habitKey, message, kind) {
+  const el = body.querySelector('[data-photo-status="' + habitKey + '"]');
+  if (!el) return;
+  el.textContent = message || "";
+  el.className = "photo-status" + (kind ? " " + kind : "");
+}
+
+function setPhotoPreview(body, habitKey, dataUrl, habitTitle) {
+  const box = body.querySelector('[data-photo-preview="' + habitKey + '"]');
+  if (!box) return;
+  if (dataUrl) {
+    box.innerHTML = '<img src="' + dataUrl + '" alt="Foto bukti ' + esc(habitTitle) + '" width="112" height="112">';
+  } else {
+    box.textContent = "Belum ada foto";
+  }
+}
+
+function bindEvidencePhotos(body, entry) {
+  const evidence = entry && entry.evidence ? entry.evidence : {};
+  HABITS.forEach((habit) => {
+    const item = evidence[habit.key] || {};
+    if (item.hasPhoto && item.photoFileId) {
+      fetchEvidencePhoto(state.student.studentId, state.selectedDate, habit.key, item.photoFileId)
+        .then((dataUrl) => setPhotoPreview(body, habit.key, dataUrl, habit.title))
+        .catch(() => {
+          const box = body.querySelector('[data-photo-preview="' + habit.key + '"]');
+          if (box) box.textContent = "Foto gagal dimuat";
+          setPhotoStatus(body, habit.key, "Foto tersimpan, tetapi gagal dimuat. Muat ulang halaman untuk mencoba lagi.", "error");
+        });
+    }
+  });
+
+  body.querySelectorAll("[data-photo-input]").forEach((input) => {
+    input.addEventListener("change", async () => {
+      const habitKey = input.dataset.photoInput;
+      const habit = HABITS.find((item) => item.key === habitKey);
+      const file = input.files && input.files[0];
+      input.value = "";
+      if (!file) return;
+      const deleteBtn = body.querySelector('[data-photo-delete="' + habitKey + '"]');
+      input.disabled = true;
+      if (deleteBtn) deleteBtn.disabled = true;
+      setPhotoStatus(body, habitKey, "Mengecilkan dan mengunggah foto...", "");
+      try {
+        const compressed = await compressPhoto(file);
+        const base64 = await blobToBase64(compressed);
+        const data = await api("uploadEvidencePhoto", {
+          studentId: state.student.studentId,
+          date: state.selectedDate,
+          habitKey: habitKey,
+          mimeType: "image/jpeg",
+          fileName: "bukti-" + state.selectedDate + "-" + habitKey + ".jpg",
+          base64: base64
+        });
+        upsertLocalDaily(data.entry);
+        const saved = data.entry.evidence[habitKey];
+        const dataUrl = "data:image/jpeg;base64," + base64;
+        state.photoCache[photoCacheKey(state.student.studentId, state.selectedDate, habitKey, saved.photoFileId)] = dataUrl;
+        setPhotoPreview(body, habitKey, dataUrl, habit.title);
+        const label = body.querySelector('[data-photo-action-label="' + habitKey + '"]');
+        if (label) label.textContent = "Ganti foto";
+        if (deleteBtn) deleteBtn.classList.remove("hidden");
+        setPhotoStatus(body, habitKey, "Foto bukti tersimpan.", "ok");
+      } catch (err) {
+        setPhotoStatus(body, habitKey, err.message + " Coba pilih foto lagi.", "error");
+      } finally {
+        input.disabled = false;
+        if (deleteBtn) deleteBtn.disabled = false;
+      }
+    });
+  });
+
+  body.querySelectorAll("[data-photo-delete]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const habitKey = btn.dataset.photoDelete;
+      const habit = HABITS.find((item) => item.key === habitKey);
+      btn.disabled = true;
+      setPhotoStatus(body, habitKey, "Menghapus foto...", "");
+      try {
+        const data = await api("deleteEvidencePhoto", {
+          studentId: state.student.studentId,
+          date: state.selectedDate,
+          habitKey: habitKey
+        });
+        upsertLocalDaily(data.entry);
+        setPhotoPreview(body, habitKey, "", habit.title);
+        const label = body.querySelector('[data-photo-action-label="' + habitKey + '"]');
+        if (label) label.textContent = "Pilih foto";
+        btn.classList.add("hidden");
+        setPhotoStatus(body, habitKey, "Foto bukti terhapus.", "ok");
+      } catch (err) {
+        setPhotoStatus(body, habitKey, err.message + " Coba hapus lagi.", "error");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  });
+}
+
+async function compressPhoto(file) {
+  if (!file || !String(file.type || "").startsWith("image/")) {
+    throw new Error("File itu bukan gambar. Pilih foto dari galeri atau kamera.");
+  }
+  let bitmap = null;
+  let objectUrl = "";
+  try {
+    if (window.createImageBitmap) {
+      try {
+        bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+      } catch (err) {
+        bitmap = await createImageBitmap(file);
+      }
+    } else {
+      objectUrl = URL.createObjectURL(file);
+      bitmap = await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error("Foto tidak terbaca. Pilih foto lain."));
+        img.src = objectUrl;
+      });
+    }
+    const sourceWidth = bitmap.width || bitmap.naturalWidth;
+    const sourceHeight = bitmap.height || bitmap.naturalHeight;
+    if (!sourceWidth || !sourceHeight) throw new Error("Foto tidak terbaca. Pilih foto lain.");
+    const attempts = [
+      { maxSide: 1280, quality: 0.78 },
+      { maxSide: 1024, quality: 0.64 },
+      { maxSide: 800, quality: 0.54 }
+    ];
+    for (const attempt of attempts) {
+      const scale = Math.min(1, attempt.maxSide / Math.max(sourceWidth, sourceHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(sourceWidth * scale));
+      canvas.height = Math.max(1, Math.round(sourceHeight * scale));
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", attempt.quality));
+      if (blob && blob.size <= 2 * 1024 * 1024) return blob;
+    }
+    throw new Error("Ukuran foto masih terlalu besar sesudah dikecilkan. Pilih foto lain.");
+  } finally {
+    if (bitmap && typeof bitmap.close === "function") bitmap.close();
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+  }
+}
+
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || "").split(",")[1] || "");
+    reader.onerror = () => reject(new Error("Foto tidak terbaca. Pilih foto lain."));
+    reader.readAsDataURL(blob);
+  });
 }
 
 function upsertLocalDaily(entry) {
@@ -924,6 +1199,59 @@ function renderAdmin() {
     state.detail = null;
     renderAdmin();
   });
+  bindAdminEvidencePhotos();
+}
+
+function bindAdminEvidencePhotos() {
+  const buttons = app.querySelectorAll("[data-admin-photo]");
+  if (!buttons.length || !state.detail) return;
+  const studentId = state.detail.student.studentId;
+  function loadButton(btn) {
+    if (btn.dataset.loaded) return Promise.resolve(btn.dataset.dataUrl || "");
+    btn.dataset.loaded = "true";
+    const habitKey = btn.dataset.habit;
+    const habit = HABITS.find((item) => item.key === habitKey);
+    return fetchEvidencePhoto(studentId, btn.dataset.date, habitKey, btn.dataset.fileId)
+      .then((dataUrl) => {
+        btn.dataset.dataUrl = dataUrl;
+        btn.innerHTML = '<span class="photo-preview"><img src="' + dataUrl + '" alt="Foto bukti ' +
+          esc(habit ? habit.title : habitKey) + '" width="96" height="96"></span>';
+        return dataUrl;
+      })
+      .catch(() => {
+        btn.innerHTML = '<span class="photo-preview">Foto gagal dimuat</span>';
+        btn.disabled = true;
+        return "";
+      });
+  }
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const habit = HABITS.find((item) => item.key === btn.dataset.habit);
+      const dataUrl = btn.dataset.dataUrl || await loadButton(btn);
+      if (!dataUrl) return;
+      openModal(
+        '<h2 id="modalTitle">Foto bukti ' + esc(habit ? habit.title : btn.dataset.habit) + "</h2>" +
+        '<p class="muted">' + esc(formatDate(btn.dataset.date)) + "</p>" +
+        '<img class="photo-modal-img" src="' + dataUrl + '" alt="Foto bukti ' +
+        esc(habit ? habit.title : btn.dataset.habit) + '" width="960" height="720">' +
+        '<div class="actions" style="margin-top:16px"><button type="button" class="btn secondary" id="closePhotoBtn">Tutup foto</button></div>'
+      );
+      document.getElementById("closePhotoBtn").addEventListener("click", closeModal);
+    });
+  });
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          observer.unobserve(entry.target);
+          loadButton(entry.target);
+        }
+      });
+    }, { rootMargin: "600px" });
+    buttons.forEach((btn) => observer.observe(btn));
+  } else {
+    buttons.forEach(loadButton);
+  }
 }
 
 async function loadAdminDetail(studentId) {
@@ -944,10 +1272,31 @@ function adminDetailHtml(detail) {
   const dailyRows = periodDates().map((date) => {
     const entry = (detail.daily || []).find((item) => item.date === date);
     const count = entry ? HABITS.filter((h) => entry.habits[h.key]).length : 0;
-    return "<tr><td>" + esc(formatShortDate(date)) + "</td><td>" + count + " dari 8</td><td>" +
-      esc(entry ? entry.note : "") + "</td><td>" +
-      esc(entry && entry.parafName ? entry.parafName + ", " + formatTimestamp(entry.parafAt) : "Belum diparaf") +
-      "</td></tr>";
+    const evidence = entry && entry.evidence ? entry.evidence : {};
+    const items = HABITS.map((habit) => {
+      const item = evidence[habit.key] || {};
+      const done = entry && entry.habits[habit.key];
+      return '<div class="admin-evidence-item"><div class="admin-evidence-text">' +
+        "<strong>" + esc(habit.title) + "</strong>" +
+        '<p class="small muted">' + (done ? "Terlaksana" : "Belum terlaksana") + "</p>" +
+        "<p>" + esc(item.note || "Tidak ada keterangan.") + "</p></div>" +
+        (item.hasPhoto && item.photoFileId
+          ? '<button type="button" class="admin-photo-btn" data-admin-photo data-date="' + date +
+            '" data-habit="' + habit.key + '" data-file-id="' + esc(item.photoFileId) +
+            '" aria-label="Buka foto bukti ' + esc(habit.title) + " " + esc(formatShortDate(date)) + '">' +
+            '<span class="photo-preview">Memuat foto...</span></button>'
+          : '<span class="small muted">' + (habit.photo ? "Tidak ada foto" : "Tanpa foto bukti") + "</span>") +
+        "</div>";
+    }).join("");
+    return '<div class="admin-day"><h3>' + esc(formatDate(date)) + "</h3>" +
+      '<p class="muted">' + count + " dari 8 pembiasaan terlaksana. " +
+      esc(entry && entry.parafName
+        ? "Sudah diparaf orang tua oleh " + entry.parafName + ", " + formatTimestamp(entry.parafAt) + "."
+        : "Belum diparaf orang tua.") + "</p>" +
+      (entry && entry.note
+        ? '<div class="notice"><strong>Catatan lama</strong><div class="legacy-note">' + esc(entry.note) + "</div></div>"
+        : "") +
+      '<div class="admin-evidence">' + items + "</div></div>";
   }).join("");
   const specialRows = SPECIAL_TASKS.map((task) => {
     const entry = (detail.special || []).find((item) => item.taskId === task.id);
@@ -962,8 +1311,7 @@ function adminDetailHtml(detail) {
     '<button type="button" class="btn secondary small-btn" id="closeAdminDetail">Tutup detail</button></div>' +
     progressHtml(detail.summary) +
     "<h3 style=\"margin-top:22px\">Pembiasaan harian</h3>" +
-    '<div class="table-scroll"><table class="detail-table"><thead><tr><th>Tanggal</th><th>Tercentang</th><th>Catatan atau bukti</th><th>Paraf orang tua</th></tr></thead><tbody>' +
-    dailyRows + "</tbody></table></div>" +
+    dailyRows +
     "<h3 style=\"margin-top:22px\">Kegiatan khusus</h3>" +
     '<div class="table-scroll"><table class="detail-table"><thead><tr><th>Tanggal</th><th>Kegiatan</th><th>Status</th><th>Catatan atau bukti</th></tr></thead><tbody>' +
     specialRows + "</tbody></table></div>" +
@@ -1171,6 +1519,7 @@ async function init() {
     renderSetup();
     return;
   }
+  await loadCapabilities();
   if (state.token && state.role === "admin") {
     logoutBtn.classList.remove("hidden");
     await loadAdmin();
